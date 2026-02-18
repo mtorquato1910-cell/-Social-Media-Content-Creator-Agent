@@ -1,0 +1,95 @@
+```mermaid
+flowchart TD
+    subgraph ENTRY["ENTRY POINTS"]
+        A1[💬 Chat Trigger\nInteractive chat UI]
+        A2[⚙️ Sub-workflow Trigger\nPipeline integration\nchatInput payload]
+    end
+
+    subgraph CONFIG["CONFIGURATION LAYER — External Google Docs"]
+        B1[Google Docs\nSystem Prompt\nbrand voice + platform rules]
+        B2[Google Docs\nOutput Schemas\nJSON per platform]
+        B3[Parse + Compose\nSchema and Prompt\ninto agent context]
+    end
+
+    subgraph ROUTER["ROUTER AGENT"]
+        C1[🤖 Social Media Router Agent\nGPT-4o-mini\nDetects platform from prompt]
+        C2{Tool Dispatch}
+        C3[X-Twitter Tool]
+        C4[Instagram Tool]
+        C5[Facebook Tool]
+        C6[LinkedIn Tool]
+        C7[Threads Tool]
+        C8[YouTube Short Tool]
+    end
+
+    subgraph CONTENT["CONTENT FACTORY"]
+        D1[🤖 Social Media Content Creator\nGPT-4o]
+        D2[SerpAPI\nReal-time web search\ntrending topics + facts]
+        D3[Strict JSON output\nper platform schema]
+    end
+
+    subgraph IMAGE["IMAGE GENERATION"]
+        E1[Pollinations.ai\nFree AI image generation\nno API key required]
+        E2{Success?}
+        E3[Telegram success notification]
+        E4[Telegram error notification]
+    end
+
+    subgraph ARCHIVE["ARCHIVING LAYER"]
+        F1[Google Drive\nSave post JSON]
+        F2[Google Drive\nSave image]
+        F3[ImgBB\nPublic image URL]
+    end
+
+    subgraph APPROVAL["HUMAN APPROVAL GATE"]
+        G1[Prepare Email Agent\nGPT-4o-mini\nFormats HTML preview]
+        G2[Gmail sendAndWait\nFOR APPROVAL\nDouble confirmation\n45-min timeout]
+        G3{Is Approved?}
+        G4[STOP\nNo publish]
+    end
+
+    subgraph PUBLISH["PUBLISHING ROUTER"]
+        H1{Switch\ndata.route}
+        H2[X Post\nTwitter v2 API]
+        H3[Instagram Post\nFacebook Graph API v20]
+        H4[Facebook Post\nFacebook Graph API v20]
+        H5[LinkedIn Post\nLinkedIn API - org account]
+        H6[Threads - stub ready]
+        H7[YouTube Shorts - stub ready]
+    end
+
+    A1 & A2 --> B1 & B2
+    B1 & B2 --> B3 --> C1
+    C1 --> C2
+    C2 --> C3 & C4 & C5 & C6 & C7 & C8
+    C3 & C4 & C5 & C6 & C7 & C8 --> D1
+    D1 <--> D2
+    D1 --> D3
+
+    D3 --> E1
+    E1 --> E2
+    E2 -->|OK| E3
+    E2 -->|Fail| E4
+
+    E3 --> F1 & F2 & F3
+
+    F1 & F2 & F3 --> G1 --> G2 --> G3
+    G3 -->|rejected| G4
+    G3 -->|approved| H1
+
+    H1 -->|xtwitter| H2
+    H1 -->|instagram| H3
+    H1 -->|facebook| H4
+    H1 -->|linkedin| H5
+    H1 -->|threads| H6
+    H1 -->|youtube_short| H7
+
+    style ENTRY fill:#1b1b2f,color:#fff
+    style CONFIG fill:#16213e,color:#fff
+    style ROUTER fill:#0f3460,color:#fff
+    style CONTENT fill:#533483,color:#fff
+    style IMAGE fill:#2d6a4f,color:#fff
+    style ARCHIVE fill:#1f4068,color:#fff
+    style APPROVAL fill:#e63946,color:#fff
+    style PUBLISH fill:#457b9d,color:#fff
+```
